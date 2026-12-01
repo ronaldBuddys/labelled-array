@@ -78,7 +78,7 @@ line-length = 88
 src = ["src", "tests"]
 
 [tool.ruff.lint]
-select = ["E", "F", "W", "I", "UP", "B", "SIM", "D"]
+select = ["E", "F", "W", "I", "UP", "B", "SIM", "D", "S"]
 # E501 is the formatter's job, not the linter's: `ruff format` owns line width,
 # and what it cannot wrap (long string literals, URLs, docstring tables) is not
 # worth hand-breaking. CI still gates width via `ruff format --check`.
@@ -98,8 +98,13 @@ ignore = [
 convention = "numpy"
 
 [tool.ruff.lint.per-file-ignores]
-"tests/*" = ["D", "E501"]
-"examples/*" = ["D", "E501"]
+# S101: pytest asserts. S301/S307: the tests pickle and eval(repr(...)) the library's
+# own objects to check the round trips; no outside data is loaded.
+"tests/*" = ["D", "E501", "S101", "S301", "S307"]
+# S101: an example's checks are asserts, so a page that stops matching the code fails.
+"examples/*" = ["D", "E501", "S101"]
+# S307: the page shows the eval-able repr.
+"examples/basics/01_labelled_array.py" = ["S307"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
