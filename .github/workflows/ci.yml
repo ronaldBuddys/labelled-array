@@ -92,3 +92,33 @@ jobs:
           name: docs-html
           path: docs/_build/html
           retention-days: 14
+
+  security:
+    # Two scanners, run as tools rather than project dependencies: zizmor audits these
+    # workflows (unpinned actions, template injection, leaked credentials), and
+    # pip-audit checks every locked package, extras included, against the advisory
+    # databases.
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: astral-sh/setup-uv@68559e99cc807c1eb7e9238fd43a15bba460eec2 # v10.3.3
+        with:
+          python-version: "3.12"
+
+      - name: Audit the workflows
+        if: ${{ !cancelled() }}
+        run: uvx zizmor --format=github .github/workflows
+
+      - name: Audit the locked dependencies
+        if: ${{ !cancelled() }}
+        # The lock, not the environment: it is what every install resolves to.
+        # The lock's torch comes from the pytorch-cpu index, whose `+cpu` local
+        # version pip cannot resolve on PyPI. So this audits the locked pins without
+        # installing them, with torch checked as its PyPI release.
+        # regression-records, a git dependency, is not on PyPI and is skipped.
+        run: |
+          uv export --frozen --all-extras --no-hashes --no-emit-project | sed 's/+cpu//' \
+            | uvx pip-audit --no-deps --disable-pip -r /dev/stdin
