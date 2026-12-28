@@ -52,7 +52,7 @@ dev = [
     "pytest>=8",
     "pytest-cov>=4.1",
     "hypothesis>=6.90",
-    "ruff==0.16.4",
+    "ruff==0.17.8",
     # Records the regression harness in tests/records (dev only; src/ never
     # imports it).
     "regression-records>=0.4",
